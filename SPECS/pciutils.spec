@@ -1,7 +1,7 @@
 Name:		pciutils
-Version:	3.5.6
-Release:	4%{?dist}
-Source:		ftp://atrey.karlin.mff.cuni.cz/pub/linux/pci/%{name}-%{version}.tar.gz
+Version:	3.6.4
+Release:	2%{?dist}
+Source:		https://mirrors.edge.kernel.org/pub/software/utils/pciutils/%{name}-%{version}.tar.xz
 Source1:        multilibconfigh
 
 #change pci.ids directory to hwdata, fedora/rhel specific
@@ -9,7 +9,6 @@ Patch1:		pciutils-2.2.1-idpath.patch
 
 #add support for directory with another pci.ids, rejected by upstream, rhbz#195327
 Patch2:		pciutils-dir-d.patch
-Patch3: pciutils-3.5.6-vafix.patch
 Patch4: pciutils-3.5.6-freefix.patch
 
 License:	GPLv2+
@@ -55,7 +54,6 @@ devices connected to the PCI bus.
 %setup -q -n pciutils-%{version}
 %patch1 -p1 -b .idpath
 %patch2 -p1 -b .dird
-%patch3 -p1 -b .vafix
 %patch4 -p1 -b .freefix
 
 %build
@@ -96,20 +94,17 @@ install -p lib/libpci.pc $RPM_BUILD_ROOT%{_libdir}/pkgconfig
 %postun libs -p /sbin/ldconfig
 
 %files
-%defattr(-,root,root,-)
-%doc README ChangeLog pciutils.lsm COPYING
+%doc README ChangeLog pciutils.lsm
 /sbin/lspci
 /sbin/setpci
 %{_sbindir}/update-pciids
 %{_mandir}/man8/*
 
 %files libs
-%doc COPYING
-%defattr(-,root,root,-)
+%license COPYING
 /%{_lib}/libpci.so.*
 
 %files devel-static
-%defattr(-,root,root,-)
 %{_libdir}/libpci.a
 
 %files devel
@@ -119,6 +114,13 @@ install -p lib/libpci.pc $RPM_BUILD_ROOT%{_libdir}/pkgconfig
 %{_includedir}/pci
 
 %changelog
+* Wed May 06 2020 Michal Hlavinka <mhlavink@redhat.com> - 3.6.4-2
+- rebuild package
+
+* Mon May 04 2020 Michal Hlavinka <mhlavink@redhat.com> - 3.6.4-1
+- pciutils updated to 3.6.4
+- some of the VPD data fields were displayed as unknown (#1828741)
+
 * Tue Oct 16 2018 Michal Hlavinka <mhlavink@redhat.com> - 3.5.6-4
 - fix covscan found issues (#1607017)
 
